@@ -1,0 +1,308 @@
+/* ---------- Tokens ---------- */
+
+:root {
+  color-scheme: light;
+
+  /* Stone & moss: cool, slightly green-grey paper with a muted moss accent */
+  --bg: #eef0eb;
+  --surface: #e3e6df;
+  --fg: #1a1c19;
+  --fg-muted: #555a52;
+  --fg-faint: #858a80;
+  --rule: #cfd3ca;
+  --accent: #4f6436;
+
+  /* Turntable */
+  --vinyl: #1a1c19;
+  --groove: rgb(255 255 255 / 0.07);
+  --label-ink: #eef0eb;
+
+  --font-sans: "Geist Variable", system-ui, -apple-system, "PingFang TC", "Noto Sans TC",
+    sans-serif;
+  --font-serif: "Instrument Serif", "Songti TC", "Noto Serif TC", Georgia, serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --measure: 72rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Dark: follows the system unless the visitor picked light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121411;
+    --surface: #1a1d19;
+    --fg: #e4e7e0;
+    --fg-muted: #9ea398;
+    --fg-faint: #6c7168;
+    --rule: #2a2e28;
+    --accent: #a3b783;
+    --vinyl: #090a08;
+    --groove: rgb(255 255 255 / 0.06);
+    --label-ink: #121411;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121411;
+  --surface: #1a1d19;
+  --fg: #e4e7e0;
+  --fg-muted: #9ea398;
+  --fg-faint: #6c7168;
+  --rule: #2a2e28;
+  --accent: #a3b783;
+  --vinyl: #090a08;
+  --groove: rgb(255 255 255 / 0.06);
+  --label-ink: #121411;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- Shared bits ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+.faint {
+  color: var(--fg-faint);
+}
+
+/* Underline that draws in on hover */
+.link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s var(--ease), color 0.2s;
+}
+
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px;
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease);
+}
+
+a:hover .arrow,
+a:focus-visible .arrow {
+  transform: translate(2px, -2px);
+}
+
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+}
+
+/* ---------- Rows (projects, writing) ---------- */
+
+/* Hairlines are pseudo-elements scaled by --line so the motion script can draw them in. */
+.rows {
+  position: relative;
+}
+
+.rows::after,
+.rows li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+  transform: scaleX(var(--line, 1));
+}
+
+.rows::after {
+  bottom: 0;
+}
+
+.rows li {
+  position: relative;
+}
+
+.rows li::before {
+  top: 0;
+}
+
+.row {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 1.125rem;
+}
+
+.row-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.row-title .arrow {
+  margin-left: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--fg-faint);
+}
+
+.row:hover .row-title .arrow {
+  color: var(--accent);
+}
+
+.row-desc {
+  line-height: 1.5;
+}
+
+.row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-top: 0.25rem;
+}
+
+@media (min-width: 64rem) {
+  .row {
+    grid-template-columns: 13rem minmax(0, 1fr) 11rem;
+    align-items: baseline;
+  }
+
+  .row-meta {
+    flex-direction: column;
+    align-items: flex-end;
+    padding-top: 0;
+    text-align: right;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Motion: initial states ----------
+   html.js-anim is only set when motion is allowed (see Base.astro); src/scripts/motion.ts
+   animates these elements in. Without it (reduced motion, or the script failing),
+   everything is simply visible. */
+
+.js-anim :is([data-hero-fade], [data-hero-side]),
+.js-anim :is([data-split], [data-fade], [data-row]) {
+  visibility: hidden;
+}
+
+.js-anim :is([data-hairline], [data-row], [data-hero-side]) {
+  --line: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

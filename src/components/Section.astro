@@ -1,0 +1,86 @@
+---
+interface Props {
+  id: string;
+  index: string;
+  title: string;
+}
+
+const { id, index, title } = Astro.props;
+---
+
+<section id={id} class="section" aria-labelledby={`${id}-title`}>
+  <div class="wrap section-inner">
+    <!-- The number travels with the title, so it sits in the same spot in every section
+         no matter how much content (or how many filtered projects) follows. -->
+    <div class="section-head" data-section-head>
+      <h2 id={`${id}-title`} class="section-title" data-split>{title}</h2>
+      <span class="numeral" aria-hidden="true" data-numeral>{index}</span>
+    </div>
+    <div class="section-body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Height follows the content */
+  .section {
+    position: relative;
+    padding-block: clamp(4rem, 9vw, 7rem);
+    border-top: 1px solid var(--rule);
+    /* The parallax numeral must not spill into neighbouring sections */
+    overflow: clip;
+  }
+
+  .section-inner {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .section-head {
+    position: relative;
+    align-self: start;
+  }
+
+  .section-title {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .section-body {
+    min-width: 0;
+  }
+
+  /* Phone: oversized chapter number to the right of the title */
+  .numeral {
+    position: absolute;
+    top: -0.3em;
+    right: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(5rem, 12vw, 7rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--rule);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (min-width: 52rem) {
+    .section-inner {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+
+    /* Desktop: a fixed distance under the title, in the left column */
+    .numeral {
+      position: static;
+      display: block;
+      margin-top: 1.5rem;
+      margin-left: -0.06em;
+    }
+  }
+</style>

@@ -42,21 +42,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build CSS
+      - name: Build site
         run: pnpm build
-
-      - name: Prepare site directory
-        run: |
-          mkdir -p _site
-          cp index.html _site/
-          cp CNAME _site/
-          cp CV.pdf _site/
-          cp -r assets _site/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: './_site'
+          path: './dist'
 
       - name: Deploy to GitHub Pages
         id: deployment

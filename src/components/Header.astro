@@ -1,0 +1,121 @@
+---
+import { profile } from "../data/site";
+
+const nav = [
+  { label: "Projects", href: "#projects" },
+  { label: "Music", href: "#music" },
+  { label: "Contact", href: "#contact" },
+];
+---
+
+<header class="wrap header">
+  <a href="/" class="wordmark" aria-label={`${profile.name} — home`}>{profile.name}</a>
+
+  <nav aria-label="Primary">
+    <ul class="nav">
+      {
+        nav.map((item) => (
+          <li class="nav-item">
+            <a class="link" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="link" href={profile.cv} target="_blank" rel="noopener">CV</a>
+      </li>
+      <li>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle dark mode">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+            <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const root = document.documentElement;
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const current = () =>
+    (root.dataset.theme as "light" | "dark" | undefined) ?? (media.matches ? "dark" : "light");
+
+  const sync = () => {
+    const next = current() === "dark" ? "light" : "dark";
+    btn?.setAttribute("aria-label", `Switch to ${next} theme`);
+  };
+
+  btn?.addEventListener("click", () => {
+    const next = current() === "dark" ? "light" : "dark";
+    const apply = () => {
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch {}
+      sync();
+    };
+    // Cross-fade between themes where supported; the CSS turns this off for reduced motion.
+    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
+  });
+
+  media.addEventListener("change", sync);
+  sync();
+</script>
+
+<style>
+  /* Sits on top of the full-height hero */
+  .header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-block: 1.5rem;
+  }
+
+  .wordmark {
+    font-family: var(--font-serif);
+    font-size: 1.625rem;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2.5vw, 1.75rem);
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+
+  .nav a:hover {
+    color: var(--fg);
+  }
+
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-right: -0.5rem;
+    border-radius: 50%;
+    color: var(--fg);
+    transition: transform 0.4s var(--ease);
+  }
+
+  .theme-toggle:hover {
+    transform: rotate(180deg);
+  }
+</style>

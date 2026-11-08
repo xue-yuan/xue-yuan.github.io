@@ -1,0 +1,338 @@
+---
+import type { Mix } from "../data/site";
+
+interface Props {
+  mix: Mix;
+}
+
+const { mix } = Astro.props;
+
+// Record geometry (viewBox units)
+const cx = 132;
+const cy = 132;
+const grooves = [100, 93, 86, 79, 72, 64, 56, 49];
+---
+
+<turn-table data-url={mix.url} data-state="idle">
+  <div class="deck" data-deck aria-hidden="true">
+    <svg viewBox="0 0 320 264" role="presentation">
+      <!-- Plinth -->
+      <rect x="1" y="1" width="318" height="262" rx="10" class="plinth"></rect>
+
+      <!-- Platter + record -->
+      <circle cx={cx} cy={cy} r="114" class="platter"></circle>
+      <!-- Outer group: scroll "scratch" (motion.ts). Inner group: 33⅓ RPM spin while playing. -->
+      <g data-record-scroll>
+        <g class="record">
+          <circle cx={cx} cy={cy} r="107" class="vinyl"></circle>
+          {grooves.map((r) => <circle cx={cx} cy={cy} r={r} class="groove" />)}
+          <circle cx={cx} cy={cy} r="38" class="label"></circle>
+          <path id="label-path" d={`M ${cx} ${cy - 28} a 28 28 0 1 1 -0.01 0`} fill="none"></path>
+          <text class="label-text">
+            <textPath href="#label-path">ARES · SIDE A · 33⅓ RPM · ARES · SIDE A ·</textPath>
+          </text>
+          <circle cx={cx} cy={cy} r="3" class="spindle"></circle>
+        </g>
+      </g>
+
+      <!-- Start/stop + speed buttons, pitch fader -->
+      <rect x="18" y="238" width="30" height="14" rx="2" class="part"></rect>
+      <rect x="56" y="242" width="12" height="8" rx="1.5" class="part"></rect>
+      <rect x="74" y="242" width="12" height="8" rx="1.5" class="part"></rect>
+      <rect x="290" y="150" width="6" height="86" rx="3" class="part"></rect>
+      <rect x="285" y="186" width="16" height="10" rx="2" class="fader"></rect>
+
+      <!-- Tonearm (rotates around its pivot at 268,48) -->
+      <g class="tonearm">
+        <circle cx="268" cy="48" r="16" class="arm-base"></circle>
+        <circle cx="268" cy="48" r="5" class="arm-pivot"></circle>
+        <path d="M268 48 L272 186 L258 214" class="arm"></path>
+        <rect x="249" y="208" width="16" height="22" rx="2" transform="rotate(28 257 219)" class="headshell"></rect>
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="play" data-play aria-pressed="false">
+      <span class="play-icon" aria-hidden="true"></span>
+      <span data-play-label>Play mix</span>
+    </button>
+    <p class="mono faint status" data-status role="status"></p>
+  </div>
+
+  <div class="frame" data-frame hidden></div>
+</turn-table>
+
+<script>
+  type Widget = {
+    bind: (event: string, cb: () => void) => void;
+    toggle: () => void;
+    play: () => void;
+    isPaused: (cb: (paused: boolean) => void) => void;
+  };
+
+  type SCApi = {
+    Widget: ((el: HTMLIFrameElement) => Widget) & { Events: Record<string, string> };
+  };
+
+  const SC_API = "https://w.soundcloud.com/player/api.js";
+
+  let apiPromise: Promise<SCApi> | undefined;
+  const loadApi = () =>
+    (apiPromise ??= new Promise((resolve, reject) => {
+      const existing = (window as unknown as { SC?: SCApi }).SC;
+      if (existing) return resolve(existing);
+      const s = document.createElement("script");
+      s.src = SC_API;
+      s.async = true;
+      s.onload = () => resolve((window as unknown as { SC: SCApi }).SC);
+      s.onerror = () => {
+        apiPromise = undefined;
+        reject(new Error("SoundCloud API failed to load"));
+      };
+      document.head.append(s);
+    }));
+
+  type State = "idle" | "loading" | "playing" | "paused" | "error";
+
+  class TurnTable extends HTMLElement {
+    private widget?: Widget;
+    private button!: HTMLButtonElement;
+    private label!: HTMLElement;
+    private status!: HTMLElement;
+    private frame!: HTMLElement;
+
+    connectedCallback() {
+      this.button = this.querySelector("[data-play]")!;
+      this.label = this.querySelector("[data-play-label]")!;
+      this.status = this.querySelector("[data-status]")!;
+      this.frame = this.querySelector("[data-frame]")!;
+
+      const toggle = () => this.toggle();
+      this.button.addEventListener("click", toggle);
+      this.querySelector("[data-deck]")!.addEventListener("click", toggle);
+    }
+
+    private setState(state: State) {
+      this.dataset.state = state;
+      const playing = state === "playing";
+      this.button.setAttribute("aria-pressed", String(playing));
+      this.label.textContent =
+        state === "loading" ? "Loading…" : playing ? "Pause" : state === "paused" ? "Resume" : "Play mix";
+      this.status.textContent =
+        state === "error" ? "Couldn’t reach SoundCloud. Try again in a moment." : "";
+    }
+
+    private async toggle() {
+      if (this.widget) return this.widget.toggle();
+      if (this.dataset.state === "loading") return;
+
+      // Load the SoundCloud player only when asked — it weighs ~1.5 MB.
+      this.setState("loading");
+      const iframe = document.createElement("iframe");
+      iframe.title = "SoundCloud player";
+      iframe.allow = "autoplay";
+      iframe.loading = "eager";
+      iframe.src =
+        "https://w.soundcloud.com/player/?" +
+        new URLSearchParams({
+          url: this.dataset.url!,
+          color: "#4f6436",
+          auto_play: "true",
+          hide_related: "true",
+          show_comments: "false",
+          show_user: "true",
+          show_reposts: "false",
+          show_teaser: "false",
+          visual: "false",
+        });
+      this.frame.replaceChildren(iframe);
+      this.frame.hidden = false;
+
+      let SC: SCApi;
+      try {
+        SC = await loadApi();
+      } catch {
+        this.frame.hidden = true;
+        this.frame.replaceChildren();
+        return this.setState("error");
+      }
+
+      const widget = SC.Widget(iframe);
+      const { READY, PLAY, PAUSE, FINISH, ERROR } = SC.Widget.Events;
+      widget.bind(READY, () => {
+        this.widget = widget;
+        widget.isPaused((paused) => {
+          if (paused) widget.play();
+        });
+      });
+      widget.bind(PLAY, () => this.setState("playing"));
+      widget.bind(PAUSE, () => this.setState("paused"));
+      widget.bind(FINISH, () => this.setState("paused"));
+      widget.bind(ERROR, () => this.setState("error"));
+    }
+  }
+
+  customElements.define("turn-table", TurnTable);
+</script>
+
+<style>
+  turn-table {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .deck {
+    cursor: pointer;
+    max-width: 26rem;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .plinth {
+    fill: var(--surface);
+    stroke: var(--rule);
+  }
+
+  .platter {
+    fill: none;
+    stroke: var(--rule);
+  }
+
+  .vinyl {
+    fill: var(--vinyl);
+  }
+
+  .groove {
+    fill: none;
+    stroke: var(--groove);
+    stroke-width: 0.8;
+  }
+
+  .label {
+    fill: var(--accent);
+  }
+
+  .label-text {
+    font-family: var(--font-mono);
+    font-size: 6.2px;
+    letter-spacing: 0.08em;
+    fill: var(--label-ink);
+  }
+
+  .spindle {
+    fill: var(--bg);
+  }
+
+  .part,
+  .arm-base {
+    fill: none;
+    stroke: var(--rule);
+  }
+
+  .fader {
+    fill: var(--bg);
+    stroke: var(--fg-faint);
+  }
+
+  .arm-pivot {
+    fill: var(--fg-faint);
+  }
+
+  .arm {
+    fill: none;
+    stroke: var(--fg-muted);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .headshell {
+    fill: var(--fg-muted);
+  }
+
+  /* 33⅓ RPM = one revolution every 1.8 s */
+  .record {
+    transform-box: view-box;
+    transform-origin: 132px 132px;
+    animation: spin 1.8s linear infinite;
+    animation-play-state: paused;
+  }
+
+  turn-table[data-state="playing"] .record {
+    animation-play-state: running;
+  }
+
+  .tonearm {
+    transform-box: view-box;
+    transform-origin: 268px 48px;
+    transition: transform 0.9s var(--ease);
+  }
+
+  turn-table:is([data-state="loading"], [data-state="playing"], [data-state="paused"]) .tonearm {
+    /* Lands the stylus on the outer grooves */
+    transform: rotate(22deg);
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .play {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 1.125rem 0.625rem 1rem;
+    border: 1px solid var(--fg);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .play:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* Triangle → two bars */
+  .play-icon {
+    width: 0.625rem;
+    height: 0.75rem;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .play[aria-pressed="true"] .play-icon {
+    clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .frame {
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 120px;
+    border: 0;
+  }
+</style>

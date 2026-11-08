@@ -1,0 +1,39 @@
+---
+// Tabler outline icons (MIT), inlined at build time — no icon font, no runtime requests.
+import article from "@tabler/icons/outline/article.svg?raw";
+import github from "@tabler/icons/outline/brand-github.svg?raw";
+import instagram from "@tabler/icons/outline/brand-instagram.svg?raw";
+import linkedin from "@tabler/icons/outline/brand-linkedin.svg?raw";
+import medium from "@tabler/icons/outline/brand-medium.svg?raw";
+import soundcloud from "@tabler/icons/outline/brand-soundcloud.svg?raw";
+import spotify from "@tabler/icons/outline/brand-spotify.svg?raw";
+import file from "@tabler/icons/outline/file-text.svg?raw";
+import world from "@tabler/icons/outline/world.svg?raw";
+
+const icons = { article, github, instagram, linkedin, medium, soundcloud, spotify, file, world };
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+}
+
+const { name } = Astro.props;
+
+// Drop Tabler's size/class attributes and use a lighter stroke to match the hairline style.
+const svg = icons[name]
+  .replace(/\s(width|height|class)="[^"]*"/g, "")
+  .replace(/stroke-width="2"/, 'stroke-width="1.5"')
+  .replace("<svg", '<svg class="icon" aria-hidden="true" focusable="false"');
+---
+
+<Fragment set:html={svg} />
+
+<style is:global>
+  .icon {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.18em;
+  }
+</style>

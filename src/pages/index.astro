@@ -1,0 +1,399 @@
+---
+import { Image } from "astro:assets";
+import avatar from "../assets/avatar.jpg";
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Icon from "../components/Icon.astro";
+import Projects from "../components/Projects.astro";
+import Section from "../components/Section.astro";
+import Turntable from "../components/Turntable.astro";
+import { blogUrl, displayHost, dj, engineering, links, mixes, profile, writings } from "../data/site";
+
+const [currentMix] = mixes;
+const listenLinks = links.filter((l) => l.label === "SoundCloud" || l.label === "Spotify");
+const year = new Date().getFullYear();
+---
+
+<Base title={`${profile.name} — ${profile.role}`} description={profile.description}>
+  <Header />
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" aria-label="Introduction">
+      <div class="wrap hero-inner" data-hero>
+        <div class="byline" data-hero-fade>
+          <Image src={avatar} alt="Portrait of Ares" width={56} height={56} densities={[1, 2]} class="avatar" loading="eager" />
+          <div>
+            <h1 class="byline-name">{profile.name}</h1>
+            <p class="mono muted">{profile.role}</p>
+          </div>
+        </div>
+
+        <p class="bio" data-hero-fade>{profile.bio}</p>
+
+        <dl class="sides">
+          <div class="side" data-hero-side>
+            <dt class="mono faint">By day — {engineering.label}</dt>
+            <dd>
+              <ul class="inline-list">{engineering.items.map((item) => <li>{item}</li>)}</ul>
+            </dd>
+          </div>
+          <div class="side" data-hero-side>
+            <dt class="mono faint">By night — {dj.label}</dt>
+            <dd>
+              <ul class="inline-list">{dj.genres.map((item) => <li>{item}</li>)}</ul>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <Section id="projects" index="01" title="Projects">
+      <Projects />
+    </Section>
+
+    <!-- Music -->
+    <Section id="music" index="02" title="Music">
+      <div class="sound">
+        <div data-fade>
+          <Turntable mix={currentMix} />
+        </div>
+
+        <div class="sound-notes" data-fade>
+          <div>
+            <p class="mono faint">Latest mix</p>
+            <h3 class="mix-title">
+              <a class="link" href={currentMix.url} target="_blank" rel="noopener">{currentMix.title}</a>
+            </h3>
+            <p class="mono muted">{currentMix.genres.join(" · ")}</p>
+          </div>
+
+          {
+            mixes.length > 1 && (
+              <div>
+                <p class="mono faint">More mixes</p>
+                <ul class="plain-list">
+                  {mixes.slice(1).map((m) => (
+                    <li>
+                      <a class="link" href={m.url} target="_blank" rel="noopener">
+                        {m.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+
+          <dl class="specs">
+            <div>
+              <dt class="mono faint">Listen</dt>
+              <dd>
+                <ul class="plain-list listen">
+                  {
+                    listenLinks.map((l) => (
+                      <li>
+                        <a class="with-icon" href={l.href} target="_blank" rel="noopener">
+                          <Icon name={l.icon} />
+                          <span class="link">{l.label}</span>
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt class="mono faint">Gear</dt>
+              <dd>
+                <ul class="plain-list">{dj.gear.map((g) => <li>{g}</li>)}</ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Writing + contact -->
+    <Section id="contact" index="03" title="Writing & contact">
+      <div class="outro">
+        <div class="outro-block">
+          <h3 class="mono faint block-label" data-fade>Writing</h3>
+          <ul class="rows" data-hairline>
+            {
+              writings.map((w) => (
+                <li data-row>
+                  <a class="row" href={w.url} target="_blank" rel="noopener">
+                    <span class="row-title" lang={w.lang}>
+                      <span class="link">{w.title}</span>
+                      <span class="arrow" aria-hidden="true">↗</span>
+                    </span>
+                    <span class="row-desc muted">{w.kind}</span>
+                    <span class="row-meta mono faint">
+                      <span class="with-icon">
+                        <Icon name={w.sourceIcon} />
+                        {w.source}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="more" data-fade>
+            <a class="with-icon" href={blogUrl} target="_blank" rel="noopener">
+              <Icon name="article" />
+              <span class="link">More on {displayHost(blogUrl)}</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </p>
+        </div>
+
+        <div class="outro-block">
+          <h3 class="mono faint block-label" data-fade>Say hello</h3>
+          <p class="email" data-fade>{profile.email}</p>
+          <ul class="social" data-fade>
+            {
+              links.map((l) => (
+                <li>
+                  <a class="with-icon" href={l.href} target="_blank" rel="noopener me">
+                    <Icon name={l.icon} />
+                    <span class="link">{l.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a class="with-icon" href={profile.cv} target="_blank" rel="noopener">
+                <Icon name="file" />
+                <span class="link">CV</span>
+                <span class="mono faint">PDF</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </Section>
+  </main>
+
+  <footer class="wrap footer mono faint">
+    <p>© {year} {profile.name}</p>
+    <p>“{profile.quote}”</p>
+  </footer>
+</Base>
+
+<script>
+  import "../scripts/motion";
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative;
+    padding-block: clamp(7.5rem, 14vw, 10rem) clamp(4rem, 9vw, 7rem);
+    /* The content drifts down as you scroll away — keep it from bleeding into Projects */
+    overflow: clip;
+  }
+
+  .hero-inner {
+    display: grid;
+    gap: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .byline div {
+    display: grid;
+    line-height: 1.35;
+  }
+
+  .byline-name {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .bio {
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  .sides {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 52rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .sides {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  .side {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding-top: 0.875rem;
+  }
+
+  .side::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--rule);
+    transform-origin: left;
+    transform: scaleX(var(--line, 1));
+  }
+
+  .inline-list {
+    display: flex;
+    flex-wrap: wrap;
+    color: var(--fg-muted);
+  }
+
+  .inline-list li:not(:last-child)::after {
+    content: "·";
+    margin-inline: 0.5em;
+    color: var(--fg-faint);
+  }
+
+  /* ---------- Sound ---------- */
+
+  .sound {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .sound {
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+
+  .sound-notes {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .mix-title {
+    margin-block: 0.375rem 0.25rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  /* Spec-sheet rows: label on the left, values on the right */
+  .specs {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .specs > div {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  .plain-list {
+    display: grid;
+    gap: 0.125rem;
+    color: var(--fg-muted);
+  }
+
+  .specs .plain-list li {
+    white-space: nowrap;
+  }
+
+  .specs .listen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.5rem;
+  }
+
+  .listen a:hover {
+    color: var(--fg);
+  }
+
+  /* ---------- Writing + contact ---------- */
+
+  .outro {
+    display: grid;
+    gap: clamp(3rem, 8vh, 5rem);
+  }
+
+  .block-label {
+    margin-bottom: 0.875rem;
+    font-weight: 400;
+  }
+
+  .more {
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .more .arrow {
+    font-size: 0.8em;
+    color: var(--fg-faint);
+  }
+
+  .email {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .social a .icon {
+    color: var(--fg-muted);
+    transition: color 0.2s;
+  }
+
+  .social a:hover .icon {
+    color: var(--accent);
+  }
+
+  /* ---------- Footer ---------- */
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+</style>
