@@ -8,7 +8,6 @@ export const profile = {
   description:
     "Ares — software engineer and DJ. Coding by day and djing by night.",
   quote: "I code, therefore I am.",
-  cv: "/CV.pdf",
 };
 
 export const links = [

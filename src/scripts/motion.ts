@@ -20,6 +20,11 @@ const root = document.documentElement;
 // Tells the inline fallback in Base.astro that we're in charge of revealing content.
 root.dataset.motion = "on";
 
+// Browsers that can tie an animation to the scroll position themselves run the hero scroll-out
+// and the numeral drift in CSS (index.astro, Section.astro). That keeps them in step with touch
+// scrolling; JS-driven parallax lands a frame late on phones and visibly shakes.
+const cssScroll = CSS.supports("animation-timeline: view()");
+
 const EASE = "expo.out";
 const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = document) =>
   gsap.utils.toArray<T>(scope.querySelectorAll(sel));
@@ -38,7 +43,7 @@ mm.add(
     }
 
     heroIntro();
-    heroScrollOut();
+    if (!cssScroll) heroScrollOut();
     sectionTitles();
     fades();
     rows();
@@ -57,7 +62,8 @@ mm.add(
     const desktop = Boolean(ctx.conditions?.desktop);
     if (desktop) sectionHeads();
     // On phones the number sits beside the title, right above the content — keep it subtle.
-    numerals(desktop ? 50 : 25);
+    // (Same values as --drift in Section.astro.)
+    if (!cssScroll) numerals(desktop ? 50 : 25);
   },
 );
 

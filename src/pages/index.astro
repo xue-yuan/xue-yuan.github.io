@@ -164,13 +164,6 @@ const year = new Date().getFullYear();
                 </li>
               ))
             }
-            <li>
-              <a class="with-icon" href={profile.cv} target="_blank" rel="noopener">
-                <Icon name="file" />
-                <span class="link">CV</span>
-                <span class="mono faint">PDF</span>
-              </a>
-            </li>
           </ul>
         </div>
       </div>
@@ -200,6 +193,39 @@ const year = new Date().getFullYear();
   .hero-inner {
     display: grid;
     gap: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  /* Scroll-out: the content sinks and fades as the hero leaves the screen. Tied to the scroll
+     position by the browser itself, so it stays in step with touch scrolling; motion.ts runs the
+     GSAP version only where this isn't supported. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero {
+        view-timeline: --hero block;
+      }
+
+      /* Longhands only: with the `animation` shorthand the minifier folds the timeline into it,
+         which browsers reject. */
+      .hero-inner {
+        animation-name: hero-out;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+        /* from the hero's top at the top of the screen until its bottom gets there */
+        animation-range: exit-crossing 0% exit-crossing 100%;
+      }
+    }
+  }
+
+  @keyframes hero-out {
+    from {
+      translate: 0 0;
+      opacity: 1;
+    }
+    to {
+      translate: 0 22svh;
+      opacity: 0;
+    }
   }
 
   .byline {

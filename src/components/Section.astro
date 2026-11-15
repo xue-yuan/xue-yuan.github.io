@@ -69,7 +69,43 @@ const { id, index, title } = Astro.props;
     user-select: none;
   }
 
+  /* Drift: the number lags behind the scroll (downward only, so it never rides into its title).
+     Scroll-linked by the browser where supported; motion.ts falls back to GSAP elsewhere. */
+  .numeral {
+    --drift: 25%;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .section {
+        view-timeline: --section block;
+      }
+
+      /* Longhands only — see the hero in index.astro */
+      .numeral {
+        animation-name: numeral-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --section;
+        animation-range: cover;
+      }
+    }
+  }
+
+  @keyframes numeral-drift {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 var(--drift);
+    }
+  }
+
   @media (min-width: 52rem) {
+    .numeral {
+      --drift: 50%;
+    }
+
     .section-inner {
       grid-template-columns: 17rem minmax(0, 1fr);
       gap: 2.5rem;
