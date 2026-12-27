@@ -86,6 +86,18 @@ export const projects: Project[] = [
     url: "https://lofi.tw",
   },
   {
+    name: "Chronos",
+    description: "Plan and manage your time with a sleek time tracker and planner.",
+    category: "Tools",
+    url: "https://chronos.xueyuan.dev",
+  },
+  {
+    name: "Vega",
+    description: "A URL shortener with click tracking.",
+    category: "Tools",
+    url: "https://vega.lofi.tw",
+  },
+  {
     name: "Cratify",
     description: "A Mac app for organising a Serato DJ 4 library.",
     category: "Music",
