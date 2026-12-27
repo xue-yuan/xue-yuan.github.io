@@ -88,13 +88,13 @@ export const projects: Project[] = [
   {
     name: "Chronos",
     description: "Plan and manage your time with a sleek time tracker and planner.",
-    category: "Tools",
+    category: "Apps",
     url: "https://chronos.xueyuan.dev",
   },
   {
     name: "Vega",
     description: "A URL shortener with click tracking.",
-    category: "Tools",
+    category: "Apps",
     url: "https://vega.lofi.tw",
   },
   {
