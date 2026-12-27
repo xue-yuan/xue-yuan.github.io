@@ -70,7 +70,10 @@ const { id, index, title } = Astro.props;
   }
 
   /* Drift: the number lags behind the scroll (downward only, so it never rides into its title).
-     Scroll-linked by the browser where supported; motion.ts falls back to GSAP elsewhere. */
+     Scroll-linked by the browser where supported; motion.ts falls back to GSAP elsewhere.
+     The drift runs over a fixed scroll distance (200vh from the moment the section enters),
+     not over the section's height: otherwise filtering the projects, which changes that height,
+     would make the number jump at the same scroll position. */
   .numeral {
     --drift: 25%;
   }
@@ -87,7 +90,7 @@ const { id, index, title } = Astro.props;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --section;
-        animation-range: cover;
+        animation-range: cover 0% cover 200vh;
       }
     }
   }

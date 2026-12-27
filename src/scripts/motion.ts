@@ -214,6 +214,8 @@ function sectionHeads() {
 
 function numerals(drift: number) {
   // Only drifts downward (lags behind the scroll), so it never rides up into its title.
+  // Runs over a fixed 200vh, not the section's height, so filtering projects doesn't make it jump
+  // (same range as in Section.astro).
   for (const el of $("[data-numeral]")) {
     gsap.fromTo(
       el,
@@ -224,8 +226,9 @@ function numerals(drift: number) {
         scrollTrigger: {
           trigger: el.closest("section"),
           start: "top bottom",
-          end: "bottom top",
+          end: () => `+=${window.innerHeight * 2}`,
           scrub: true,
+          invalidateOnRefresh: true,
         },
       },
     );
