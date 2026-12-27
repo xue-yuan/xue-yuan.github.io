@@ -10,11 +10,11 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.3.0",
-    "@tabler/icons": "^3.50.0",
-    "astro": "^7.4.7",
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@tabler/icons": "^3.62.0",
+    "astro": "^7.5.3",
     "gsap": "^3.15.1"
   }
 }
