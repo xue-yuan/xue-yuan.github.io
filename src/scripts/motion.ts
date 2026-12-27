@@ -4,7 +4,7 @@
  *   - section titles: lines rise in when they reach the viewport
  *   - lists: rows fade up one by one while their hairline draws left → right
  *   - parallax in every section: on desktop the title column (title + number) scrolls slower
- *     than the content beside it, and the chapter number drifts a little further on its own
+ *     than the content beside it
  *   - turntable: the record turns with the scroll, like a scratch
  *
  * Hooks are data attributes in the markup. Their hidden starting states live in global.css
@@ -21,7 +21,7 @@ const root = document.documentElement;
 root.dataset.motion = "on";
 
 // Browsers that can tie an animation to the scroll position themselves run the hero scroll-out
-// and the numeral drift in CSS (index.astro, Section.astro). That keeps them in step with touch
+// in CSS (index.astro). That keeps them in step with touch
 // scrolling; JS-driven parallax lands a frame late on phones and visibly shakes.
 const cssScroll = CSS.supports("animation-timeline: view()");
 
@@ -52,20 +52,8 @@ mm.add(
   },
 );
 
-// Section parallax depends on the layout: side-by-side columns on desktop, stacked on phones.
-mm.add(
-  {
-    desktop: "(prefers-reduced-motion: no-preference) and (min-width: 52rem)",
-    mobile: "(prefers-reduced-motion: no-preference) and (max-width: 51.99rem)",
-  },
-  (ctx) => {
-    const desktop = Boolean(ctx.conditions?.desktop);
-    if (desktop) sectionHeads();
-    // On phones the number sits beside the title, right above the content — keep it subtle.
-    // (Same values as --drift in Section.astro.)
-    if (!cssScroll) numerals(desktop ? 50 : 25);
-  },
-);
+// Section parallax only applies to the side-by-side columns on desktop; phones stack them.
+mm.add("(prefers-reduced-motion: no-preference) and (min-width: 52rem)", () => sectionHeads());
 
 // Fonts change line breaks and section heights; re-measure once they're in.
 document.fonts.ready.then(() => ScrollTrigger.refresh());
@@ -209,29 +197,6 @@ function sectionHeads() {
         invalidateOnRefresh: true,
       },
     });
-  }
-}
-
-function numerals(drift: number) {
-  // Only drifts downward (lags behind the scroll), so it never rides up into its title.
-  // Runs over a fixed 200vh, not the section's height, so filtering projects doesn't make it jump
-  // (same range as in Section.astro).
-  for (const el of $("[data-numeral]")) {
-    gsap.fromTo(
-      el,
-      { yPercent: 0 },
-      {
-        yPercent: drift,
-        ease: "none",
-        scrollTrigger: {
-          trigger: el.closest("section"),
-          start: "top bottom",
-          end: () => `+=${window.innerHeight * 2}`,
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      },
-    );
   }
 }
 

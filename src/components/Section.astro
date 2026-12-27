@@ -69,52 +69,14 @@ const { id, index, title } = Astro.props;
     user-select: none;
   }
 
-  /* Drift: the number lags behind the scroll (downward only, so it never rides into its title).
-     Scroll-linked by the browser where supported; motion.ts falls back to GSAP elsewhere.
-     The drift runs over a fixed scroll distance (200vh from the moment the section enters),
-     not over the section's height: otherwise filtering the projects, which changes that height,
-     would make the number jump at the same scroll position. */
-  .numeral {
-    --drift: 25%;
-  }
-
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .section {
-        view-timeline: --section block;
-      }
-
-      /* Longhands only — see the hero in index.astro */
-      .numeral {
-        animation-name: numeral-drift;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --section;
-        animation-range: cover 0% cover 200vh;
-      }
-    }
-  }
-
-  @keyframes numeral-drift {
-    from {
-      translate: 0 0;
-    }
-    to {
-      translate: 0 var(--drift);
-    }
-  }
-
   @media (min-width: 52rem) {
-    .numeral {
-      --drift: 50%;
-    }
-
     .section-inner {
       grid-template-columns: 17rem minmax(0, 1fr);
       gap: 2.5rem;
     }
 
-    /* Desktop: a fixed distance under the title, in the left column */
+    /* Desktop: a fixed distance under the title, in the left column. The number has no
+       parallax of its own: it moves only with the title column, so the gap never changes. */
     .numeral {
       position: static;
       display: block;
