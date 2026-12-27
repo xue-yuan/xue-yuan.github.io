@@ -69,7 +69,7 @@ export const projects: Project[] = [
   {
     name: "Gomodoro",
     description: "A terminal-based Pomodoro timer for macOS, with optional Spotify playback controls.",
-    category: "Productivity",
+    category: "Tools",
     url: "https://github.com/xue-yuan/gomodoro",
   },
   {
@@ -86,17 +86,29 @@ export const projects: Project[] = [
     url: "https://lofi.tw",
   },
   {
-    name: "Chronos",
-    description: "Plan and manage your time with a sleek time tracker and planner.",
-    category: "Productivity",
-    url: "https://chronos.xueyuan.dev",
+    name: "Cratify",
+    description: "A Mac app for organising a Serato DJ 4 library.",
+    category: "Music",
+    url: "https://xueyuan.dev/cratify/",
   },
   {
-    name: "Kirin",
-    description: "A simple yet powerful compound interest calculator for personal finance.",
+    name: "Tunesync",
+    description: "A local web UI for gamdl, the Apple Music downloader, with Spotify playlist sync.",
+    category: "Music",
+    url: "https://github.com/xue-yuan/tunesync",
+  },
+  {
+    name: "Warp Pack",
+    description: "A self-hosted Telegram bot that turns LINE sticker packs into Telegram sticker sets.",
     category: "Tools",
-    url: "https://kirin.xueyuan.dev",
-  }
+    url: "https://github.com/xue-yuan/warp-pack",
+  },
+  {
+    name: "Hermes",
+    description: "Taiwan stock analysis: strategy signals, daily screening, backtesting and machine learning.",
+    category: "Tools",
+    url: "https://github.com/xue-yuan/hermes",
+  },
 ];
 
 export type Mix = {
@@ -139,8 +151,19 @@ export const blogUrl = "https://blog.xueyuan.dev";
 /** "https://www.github.com/xue-yuan/phorm" → "github.com" */
 export const displayHost = (url: string) => new URL(url).host.replace(/^www\./, "");
 
+/**
+ * Address shown beside a project. Just the host, except for pages on this site itself,
+ * which keep their path so they don't read as a link back home:
+ * "https://xueyuan.dev/cratify/" → "xueyuan.dev/cratify"
+ */
+export const displayUrl = (url: string) => {
+  const { host, pathname } = new URL(url);
+  const path = pathname.replace(/\/+$/, "");
+  return host === new URL(import.meta.env.SITE).host && path ? host + path : displayHost(url);
+};
+
 /** Icon shown next to a project's host: repos get the GitHub mark, everything else a globe. */
 export const hostIcon = (url: string): "github" | "world" =>
   displayHost(url) === "github.com" ? "github" : "world";
 
-export const categories = ["Apps", "Productivity", "Tools", "Music"] as const;
+export const categories = ["Apps", "Tools", "Music"] as const;

@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { categories, displayHost, hostIcon, projects } from "../data/site";
+import { categories, displayUrl, hostIcon, projects } from "../data/site";
 
 const filters = [
   { key: "all", label: "All", count: projects.length },
@@ -39,7 +39,7 @@ const filters = [
               <span>{p.category}</span>
               <span class="with-icon">
                 <Icon name={hostIcon(p.url)} />
-                {displayHost(p.url)}
+                {displayUrl(p.url)}
               </span>
             </span>
           </a>
